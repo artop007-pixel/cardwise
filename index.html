@@ -182,35 +182,16 @@ const dot   = s => document.getElementById('sync-dot').className = 'sync-dot ' +
 
 // ── API: use fetch with no-cors won't work for JSON, use JSONP via script tag ──
 function callBackend(params, postBody) {
-  return new Promise((resolve, reject) => {
-    const cbName = '_cw_' + Date.now();
-    const url = BACKEND + '?' + new URLSearchParams({ ...params, cb: cbName }).toString();
-
-    if (postBody) {
-      // POST via fetch (Apps Script allows POST with CORS for deployed web apps)
-      fetch(BACKEND + '?' + new URLSearchParams(params).toString(), {
-        method: 'POST',
-        body: JSON.stringify(postBody),
-        headers: { 'Content-Type': 'text/plain' } // avoid preflight
-      })
-      .then(r => r.json())
-      .then(resolve)
-      .catch(reject);
-    } else {
-      // GET via JSONP to bypass CORS
-      window[cbName] = (data) => {
-        delete window[cbName];
-        document.getElementById('_jsonp_script')?.remove();
-        resolve(data);
-      };
-      const s = document.createElement('script');
-      s.id = '_jsonp_script';
-      s.src = url;
-      s.onerror = () => { delete window[cbName]; reject(new Error('network error')); };
-      document.head.appendChild(s);
-      setTimeout(() => { if(window[cbName]){ delete window[cbName]; reject(new Error('timeout')); } }, 15000);
-    }
-  });
+  const url = BACKEND + '?' + new URLSearchParams(params).toString();
+  if (postBody) {
+    return fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(postBody),
+      headers: { 'Content-Type': 'text/plain' }
+    }).then(r => r.json());
+  } else {
+    return fetch(url).then(r => r.json());
+  }
 }
 
 // ── EMAIL / SETUP ──

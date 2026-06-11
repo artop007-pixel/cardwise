@@ -182,7 +182,7 @@ const dot   = s => document.getElementById('sync-dot').className = 'sync-dot ' +
 
 // ── API: use fetch with no-cors won't work for JSON, use JSONP via script tag ──
 function callBackend(params, postBody) {
-  const BACKEND = 'https://script.google.com/macros/s/AKfycbw82f3lO6d7HwBxE0kklcEFv8W5jnpnvIAS1MF0UdqNR12muboQJzfKl7NkQZcOojI/exec';
+  const BACKEND = 'https://script.google.com/macros/s/AKfycbwBeUXri7d4pndrlJguCT6CAzbFkKoGrJfwwVKmqlY9TNNEMal6si0K6uKEOc7T0sI/exec';
   if (!BACKEND) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า Backend URL'));
   const url = BACKEND + '?' + new URLSearchParams(params).toString();
   if (postBody) {
